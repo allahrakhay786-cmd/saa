@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HULKU — Personal Training Gym</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --asphalt: #1a1a1a;
+    --asphalt-2: #221f1d;
+    --steel: #3a3632;
+    --steel-2: #4a453f;
+    --chalk: #ece7dc;
+    --chalk-dim: #b9b3a6;
+    --hazard: #f2b705;
+    --hazard-dim: #cf9c04;
+    --rust: #a2321f;
+    --radius: 2px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--asphalt);
+    color:var(--chalk);
+    font-family:'Archivo', sans-serif;
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.stencil{
+    font-family:'Anton', sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.01em;
+    font-weight:400;
+  }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  a{ color:inherit; text-decoration:none; }
+  img{max-width:100%; display:block;}
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 32px; }
+ 
+  /* texture: subtle diagonal hazard stripe strip, used sparingly */
+  .stripe-bar{
+    height:10px;
+    background:repeating-linear-gradient(135deg, var(--hazard) 0 18px, var(--asphalt) 18px 36px);
+  }
+ 
+  a:focus-visible, button:focus-visible{
+    outline:3px solid var(--hazard);
+    outline-offset:3px;
+  }
+ 
+  /* ---------- NAV ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    background:rgba(26,26,26,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--steel);
+  }
+  nav.wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:72px;
+  }
+  .logo{
+    font-family:'Anton', sans-serif;
+    font-size:1.6rem;
+    letter-spacing:0.03em;
+  }
+  .logo span{ color:var(--hazard); }
+  .nav-links{
+    display:flex; gap:36px; align-items:center;
+    font-size:0.82rem; letter-spacing:0.12em; font-weight:600;
+    text-transform:uppercase;
+  }
+  .nav-links a{ color:var(--chalk-dim); transition:color .2s; padding:6px 0; border-bottom:2px solid transparent; }
+  .nav-links a:hover{ color:var(--chalk); border-bottom-color:var(--hazard); }
+  .btn{
+    display:inline-block;
+    font-family:'Archivo',sans-serif;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    font-size:0.8rem;
+    padding:13px 26px;
+    border-radius:var(--radius);
+    cursor:pointer;
+    border:2px solid var(--hazard);
+    transition:transform .15s, background .15s, color .15s;
+  }
+  .btn-solid{ background:var(--hazard); color:var(--asphalt); }
+  .btn-solid:hover{ background:var(--chalk); border-color:var(--chalk); transform:translateY(-2px); }
+  .btn-ghost{ background:transparent; color:var(--chalk); border-color:var(--steel-2); }
+  .btn-ghost:hover{ border-color:var(--hazard); color:var(--hazard); transform:translateY(-2px); }
+  .nav-cta{ display:none; }
+  @media(min-width:720px){ .nav-cta{ display:inline-block; } }
+  .nav-links{ display:none; }
+  @media(min-width:860px){ .nav-links{ display:flex; } }
+  .burger{ font-family:'JetBrains Mono'; font-size:0.75rem; letter-spacing:0.1em; border:1px solid var(--steel-2); padding:8px 12px; background:none; color:var(--chalk); }
+  @media(min-width:860px){ .burger{ display:none; } }
+ 
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height:100svh;
+    display:flex; flex-direction:column; justify-content:center;
+    position:relative;
+    padding-top:72px;
+    background:
+      radial-gradient(circle at 82% 18%, rgba(242,183,5,0.10), transparent 45%),
+      linear-gradient(180deg, var(--asphalt) 0%, var(--asphalt-2) 100%);
+  }
+  .hero-grid{
+    position:absolute; inset:0; z-index:0; opacity:0.5;
+    background-image:
+      linear-gradient(rgba(236,231,220,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(236,231,220,0.035) 1px, transparent 1px);
+    background-size:48px 48px;
+    mask-image:linear-gradient(180deg, black, transparent 80%);
+  }
+  .hero .wrap{ position:relative; z-index:1; padding-top:60px; padding-bottom:60px; }
+  .eyebrow{
+    font-family:'JetBrains Mono'; font-size:0.8rem; letter-spacing:0.22em;
+    color:var(--hazard); text-transform:uppercase; margin-bottom:22px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .eyebrow::before{ content:""; width:28px; height:2px; background:var(--hazard); display:inline-block; }
+  .hero h1{
+    font-size:clamp(3.6rem, 12vw, 9.5rem);
+    line-height:0.86;
+    color:var(--chalk);
+    -webkit-text-stroke:0px;
+  }
+  .hero h1 .accent{ color:var(--hazard); }
+  .hero-sub{
+    max-width:520px;
+    font-size:1.08rem;
+    color:var(--chalk-dim);
+    margin:26px 0 38px;
+  }
+  .hero-actions{ display:flex; gap:16px; flex-wrap:wrap; }
+  .hero-stats{
+    display:flex; gap:44px; margin-top:64px; flex-wrap:wrap;
+    border-top:1px solid var(--steel); padding-top:28px;
+  }
+  .hero-stat b{ font-family:'Anton'; font-size:2.1rem; display:block; color:var(--chalk); }
+  .hero-stat span{ font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--chalk-dim); }
+ 
+  /* ---------- SECTION SHELL ---------- */
+  section{ padding:110px 0; position:relative; }
+  .section-head{ margin-bottom:56px; max-width:640px; }
+  .section-eyebrow{
+    font-family:'JetBrains Mono'; font-size:0.78rem; letter-spacing:0.2em;
+    color:var(--hazard-dim); text-transform:uppercase; margin-bottom:14px;
+  }
+  .section-head h2{ font-size:clamp(2.2rem,5vw,3.4rem); line-height:1; }
+  .section-head p{ color:var(--chalk-dim); margin-top:18px; font-size:1.02rem; max-width:520px; }
+ 
+  /* ---------- TRAINING CARDS ---------- */
+  .cards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1px; background:var(--steel); border:1px solid var(--steel); }
+  .card{
+    background:var(--asphalt-2); padding:38px 32px;
+    transition:background .2s;
+  }
+  .card:hover{ background:#272320; }
+  .card .num{ font-family:'JetBrains Mono'; color:var(--hazard); font-size:0.85rem; margin-bottom:22px; display:block; }
+  .card h3{ font-size:1.5rem; margin-bottom:14px; }
+  .card p{ color:var(--chalk-dim); font-size:0.95rem; }
+  .card .tag{
+    margin-top:20px; display:inline-block; font-family:'JetBrains Mono';
+    font-size:0.72rem; letter-spacing:0.08em; color:var(--chalk-dim);
+    border:1px solid var(--steel-2); padding:4px 10px; text-transform:uppercase;
+  }
+ 
+  /* ---------- HOURS / SCOREBOARD (signature element) ---------- */
+  .hours-section{ background:var(--asphalt-2); border-top:1px solid var(--steel); border-bottom:1px solid var(--steel); }
+  .board{
+    display:grid; grid-template-columns:1fr; gap:2px;
+    background:var(--steel);
+    border:2px solid var(--steel-2);
+  }
+  @media(min-width:760px){ .board{ grid-template-columns:1fr 1fr; } }
+  .shift{
+    background:var(--asphalt);
+    padding:44px 40px;
+    position:relative;
+    overflow:hidden;
+  }
+  .shift::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:6px;
+    background:repeating-linear-gradient(135deg, var(--hazard) 0 14px, var(--asphalt) 14px 28px);
+  }
+  .shift-label{
+    font-size:0.82rem; letter-spacing:0.2em; text-transform:uppercase;
+    color:var(--chalk-dim); margin:18px 0 6px; font-weight:600;
+  }
+  .shift-name{ font-family:'Anton'; font-size:1.7rem; margin-bottom:22px; color:var(--chalk); }
+  .flap-row{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .flap{
+    font-family:'JetBrains Mono'; font-weight:700;
+    font-size:clamp(2.2rem, 6vw, 3.4rem);
+    background:#0f0f0f;
+    color:var(--hazard);
+    padding:10px 18px;
+    border-radius:var(--radius);
+    border:1px solid var(--steel-2);
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,0.5);
+  }
+  .flap-sep{ font-family:'Anton'; font-size:1.4rem; color:var(--chalk-dim); }
+  .shift-days{ margin-top:22px; font-size:0.85rem; color:var(--chalk-dim); font-family:'JetBrains Mono'; letter-spacing:0.04em; }
+  .shift-days b{ color:var(--chalk); }
+ 
+  /* ---------- APPROACH / WHY ---------- */
+  .why-grid{ display:grid; grid-template-columns:1fr; gap:40px; }
+  @media(min-width:760px){ .why-grid{ grid-template-columns:1.1fr 0.9fr; align-items:center; } }
+  .why-list{ list-style:none; display:flex; flex-direction:column; gap:26px; }
+  .why-list li{ display:flex; gap:20px; }
+  .why-list .mark{ font-family:'Anton'; color:var(--hazard); font-size:1.4rem; min-width:34px; }
+  .why-list h4{ font-family:'Archivo'; font-weight:700; font-size:1.05rem; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.02em; }
+  .why-list p{ color:var(--chalk-dim); font-size:0.95rem; }
+  .why-visual{
+    aspect-ratio:4/5; background:var(--asphalt-2); border:1px solid var(--steel);
+    position:relative; display:flex; align-items:center; justify-content:center;
+    background-image:
+      linear-gradient(rgba(236,231,220,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(236,231,220,0.04) 1px, transparent 1px);
+    background-size:26px 26px;
+  }
+  .why-visual .plate{
+    width:62%; aspect-ratio:1; border-radius:50%;
+    border:14px solid var(--hazard);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 0 0 2px var(--asphalt-2), 0 30px 60px -20px rgba(0,0,0,0.6);
+  }
+  .why-visual .plate span{
+    font-family:'Anton'; font-size:1.1rem; letter-spacing:0.08em; color:var(--chalk);
+    text-align:center;
+  }
+ 
+  /* ---------- CONTACT / CTA ---------- */
+  .cta-section{
+    background:linear-gradient(180deg, var(--asphalt-2), var(--asphalt));
+  }
+  .cta-panel{
+    border:1px solid var(--steel); background:var(--asphalt-2);
+    padding:56px 40px; display:grid; gap:36px;
+    grid-template-columns:1fr;
+  }
+  @media(min-width:820px){ .cta-panel{ grid-template-columns:1.2fr 1fr; padding:64px 56px; } }
+  .cta-panel h2{ font-size:clamp(2rem,4.5vw,2.9rem); margin-bottom:16px; }
+  .cta-panel p{ color:var(--chalk-dim); max-width:440px; margin-bottom:28px; }
+  .info-list{ display:flex; flex-direction:column; gap:18px; }
+  .info-item{ display:flex; gap:16px; border-bottom:1px solid var(--steel); padding-bottom:16px; }
+  .info-item .k{ font-family:'JetBrains Mono'; font-size:0.72rem; color:var(--hazard-dim); text-transform:uppercase; letter-spacing:0.12em; min-width:90px; padding-top:2px; }
+  .info-item .v{ font-size:0.98rem; }
+  .info-item .v small{ display:block; color:var(--chalk-dim); font-size:0.82rem; margin-top:2px; }
+ 
+  footer{
+    border-top:1px solid var(--steel);
+    padding:36px 0;
+  }
+  footer .wrap{ display:flex; flex-direction:column; gap:14px; align-items:center; text-align:center; }
+  @media(min-width:640px){ footer .wrap{ flex-direction:row; justify-content:space-between; text-align:left; } }
+  footer small{ color:var(--chalk-dim); font-size:0.8rem; font-family:'JetBrains Mono'; }
+ 
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *{ transition:none !important; animation:none !important; }
+  }
+</style>
+</head>
+<body>
+ 
+<header>
+  <nav class="wrap">
+    <div class="logo">HULKU<span>.</span></div>
+    <div class="nav-links">
+      <a href="#training">Training</a>
+      <a href="#hours">Hours</a>
+      <a href="#why">Approach</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <a class="btn btn-solid nav-cta" href="#contact">Book a session</a>
+    <button class="burger" onclick="document.getElementById('mnav').classList.toggle('open')">MENU</button>
+  </nav>
+  <div id="mnav" class="wrap" style="display:none; flex-direction:column; gap:2px; padding-bottom:18px;">
+  </div>
+</header>
+ 
+<script>
+  // simple mobile nav toggle fallback: reveal links stacked on small screens
+  const burger=document.querySelector('.burger');
+  const mnav=document.getElementById('mnav');
+  if(burger){
+    burger.addEventListener('click',()=>{
+      const open = mnav.style.display === 'flex';
+      mnav.style.display = open ? 'none' : 'flex';
+      mnav.innerHTML = open ? '' : `
+        <a href="#training" style="padding:10px 0;color:#ece7dc;text-transform:uppercase;font-size:0.85rem;letter-spacing:0.1em;">Training</a>
+        <a href="#hours" style="padding:10px 0;color:#ece7dc;text-transform:uppercase;font-size:0.85rem;letter-spacing:0.1em;">Hours</a>
+        <a href="#why" style="padding:10px 0;color:#ece7dc;text-transform:uppercase;font-size:0.85rem;letter-spacing:0.1em;">Approach</a>
+        <a href="#contact" style="padding:10px 0;color:#ece7dc;text-transform:uppercase;font-size:0.85rem;letter-spacing:0.1em;">Contact</a>
+      `;
+    });
+  }
+</script>
+ 
+<div class="stripe-bar"></div>
+ 
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="wrap">
+    <div class="eyebrow">Personal Training Gym</div>
+    <h1>BUILT<br>NOT<br><span class="accent">BORN.</span></h1>
+    <p class="hero-sub">HULKU is a personal-training gym for people who want a program built around them — not a franchise floor plan. One coach, one plan, real progress.</p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn btn-solid">Book a session</a>
+      <a href="#training" class="btn btn-ghost">See training options</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><b>1:1</b><span>Coach to client</span></div>
+      <div class="hero-stat"><b>10h</b><span>Open daily</span></div>
+      <div class="hero-stat"><b>2</b><span>Sessions a day, AM &amp; PM</span></div>
+    </div>
+  </div>
+</section>
+ 
+<!-- TRAINING -->
+<section id="training">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-eyebrow">What we offer</div>
+      <h2>Training that's built around you.</h2>
+      <p>Every member starts with an assessment, not a treadmill. From there, your coach builds the plan.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <span class="num">01</span>
+        <h3>Personal Training</h3>
+        <p>One-on-one coaching with a program built for your goals, your schedule, and your starting point. Every session is coached, not just supervised.</p>
+        <span class="tag">Core offering</span>
+      </div>
+      <div class="card">
+        <span class="num">02</span>
+        <h3>Strength &amp; Conditioning</h3>
+        <p>Structured strength blocks for people training for size, power, or a specific event — progressive, tracked, and adjusted week to week.</p>
+        <span class="tag">Placeholder — confirm details</span>
+      </div>
+      <div class="card">
+        <span class="num">03</span>
+        <h3>Nutrition Coaching</h3>
+        <p>Simple, sustainable guidance that fits your training load — no crash plans, just a way of eating you can actually keep up.</p>
+        <span class="tag">Placeholder — confirm details</span>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- HOURS -->
+<section id="hours" class="hours-section">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-eyebrow">Gym hours</div>
+      <h2>Two shifts. Every day.</h2>
+      <p>Train before work or after it — the floor's open both ends of the day.</p>
+    </div>
+    <div class="board">
+      <div class="shift">
+        <div class="shift-label">Shift 01</div>
+        <div class="shift-name">Morning Floor</div>
+        <div class="flap-row">
+          <span class="flap">06:00</span>
+          <span class="flap-sep">—</span>
+          <span class="flap">10:00</span>
+        </div>
+        <div class="shift-days">Open <b>daily</b> · mornings</div>
+      </div>
+      <div class="shift">
+        <div class="shift-label">Shift 02</div>
+        <div class="shift-name">Evening Floor</div>
+        <div class="flap-row">
+          <span class="flap">17:00</span>
+          <span class="flap-sep">—</span>
+          <span class="flap">22:00</span>
+        </div>
+        <div class="shift-days">Open <b>daily</b> · evenings</div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- WHY / APPROACH -->
+<section id="why">
+  <div class="wrap why-grid">
+    <div>
+      <div class="section-eyebrow">The approach</div>
+      <h2 style="font-size:clamp(2.1rem,4.5vw,3rem); margin-bottom:34px;">Coached, not just counted.</h2>
+      <ul class="why-list">
+        <li>
+          <span class="mark">→</span>
+          <div>
+            <h4>Assessment before program</h4>
+            <p>We start by finding out how you move and where you're starting from — the plan gets built from that, not a template.</p>
+          </div>
+        </li>
+        <li>
+          <span class="mark">→</span>
+          <div>
+            <h4>Every session, coached</h4>
+            <p>Your trainer is on the floor with you — watching form, adjusting load, and making sure the session earns its place in the plan.</p>
+          </div>
+        </li>
+        <li>
+          <span class="mark">→</span>
+          <div>
+            <h4>Progress you can see</h4>
+            <p>Your plan adjusts as you do — sessions build on the last one instead of starting from zero every time.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="why-visual">
+      <div class="plate"><span>TRAIN<br>WITH<br>PURPOSE</span></div>
+    </div>
+  </div>
+</section>
+ 
+<!-- CONTACT -->
+<section id="contact" class="cta-section">
+  <div class="wrap">
+    <div class="cta-panel">
+      <div>
+        <div class="section-eyebrow">Get started</div>
+        <h2>Ready to train?</h2>
+        <p>Book an intro session with a coach — we'll talk through your goals and build the first plan together.</p>
+        <a href="#" class="btn btn-solid">Book your first session</a>
+      </div>
+      <div class="info-list">
+        <div class="info-item">
+          <div class="k">Hours</div>
+          <div class="v">6:00–10:00 AM<br>5:00–10:00 PM<small>Open daily</small></div>
+        </div>
+        <div class="info-item">
+          <div class="k">Location</div>
+          <div class="v">Add your gym address here<small>Placeholder — update with real address</small></div>
+        </div>
+        <div class="info-item">
+          <div class="k">Phone</div>
+          <div class="v">Add your contact number<small>Placeholder — update with real number</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<footer>
+  <div class="wrap">
+    <div class="logo" style="font-size:1.1rem;">HULKU<span>.</span></div>
+    <small>© 2026 HULKU GYM — PERSONAL TRAINING FLOOR</small>
+  </div>
+</footer>
+ 
+</body>
+</html>
